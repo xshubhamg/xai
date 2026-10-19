@@ -13,9 +13,12 @@ export const metadata: Metadata = {
   description: "XAI Chat Application",
 }
 
-const robotoSlabHeading = Roboto_Slab({subsets:['latin'],variable:'--font-heading'});
+const robotoSlabHeading = Roboto_Slab({
+  subsets: ["latin"],
+  variable: "--font-heading",
+})
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'})
+const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
@@ -32,7 +35,13 @@ export default async function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased overflow-x-hidden", fontMono.variable, "font-sans", geist.variable, robotoSlabHeading.variable)}
+      className={cn(
+        "overflow-x-hidden antialiased",
+        fontMono.variable,
+        "font-sans",
+        geist.variable,
+        robotoSlabHeading.variable
+      )}
     >
       <body className="overflow-x-hidden">
         <ConvexClientProvider initialToken={token}>

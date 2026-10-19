@@ -1,41 +1,41 @@
-export type Mode = "dark" | "light";
+export type Mode = "dark" | "light"
 
 export interface BackgroundPalette {
-  bg_dim: string;
-  bg0: string;
-  bg1: string;
-  bg2: string;
-  bg3: string;
-  bg4: string;
-  bg5: string;
-  bg_visual: string;
-  bg_red: string;
-  bg_yellow: string;
-  bg_green: string;
-  bg_blue: string;
-  bg_purple: string;
+  bg_dim: string
+  bg0: string
+  bg1: string
+  bg2: string
+  bg3: string
+  bg4: string
+  bg5: string
+  bg_visual: string
+  bg_red: string
+  bg_yellow: string
+  bg_green: string
+  bg_blue: string
+  bg_purple: string
 }
 
 export interface ForegroundPalette {
-  fg: string;
-  red: string;
-  orange: string;
-  yellow: string;
-  green: string;
-  aqua: string;
-  blue: string;
-  purple: string;
-  grey0: string;
-  grey1: string;
-  grey2: string;
-  statusline1: string;
-  statusline2: string;
-  statusline3: string;
+  fg: string
+  red: string
+  orange: string
+  yellow: string
+  green: string
+  aqua: string
+  blue: string
+  purple: string
+  grey0: string
+  grey1: string
+  grey2: string
+  statusline1: string
+  statusline2: string
+  statusline3: string
 }
 
 export interface Palette {
-  bg: BackgroundPalette;
-  fg: ForegroundPalette;
+  bg: BackgroundPalette
+  fg: ForegroundPalette
 }
 
 export const dark: Palette = {
@@ -70,7 +70,7 @@ export const dark: Palette = {
     statusline2: "#D3C6AA",
     statusline3: "#E67E80",
   },
-};
+}
 
 export const light: Palette = {
   bg: {
@@ -104,6 +104,6 @@ export const light: Palette = {
     statusline2: "#708089",
     statusline3: "#E66868",
   },
-};
+}
 
-export const palettes: Record<Mode, Palette> = { dark, light };
+export const palettes: Record<Mode, Palette> = { dark, light }

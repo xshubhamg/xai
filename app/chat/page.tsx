@@ -1,5 +1,5 @@
-import { ChatApp } from "@/components/chat/chat-app";
+import { ChatApp } from "@/components/chat/chat-app"
 
 export default function ChatPage() {
-  return <ChatApp />;
+  return <ChatApp />
 }

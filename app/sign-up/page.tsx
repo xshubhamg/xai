@@ -1,41 +1,46 @@
-"use client";
+"use client"
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { ChatCircle } from "@phosphor-icons/react";
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import { ChatCircle } from "@phosphor-icons/react"
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { authClient } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { authClient } from "@/lib/auth-client"
 
 export default function SignUpPage() {
-  const router = useRouter();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const router = useRouter()
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
 
   async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setPending(true);
+    e.preventDefault()
+    setError(null)
+    setPending(true)
     const { error: err } = await authClient.signUp.email({
       name,
       email,
       password,
       callbackURL: "/chat",
-    });
-    setPending(false);
+    })
+    setPending(false)
     if (err) {
-      setError(err.message ?? "Could not sign up");
-      return;
+      setError(err.message ?? "Could not sign up")
+      return
     }
-    router.push("/chat");
-    router.refresh();
+    router.push("/chat")
+    router.refresh()
   }
 
   return (
@@ -86,16 +91,19 @@ export default function SignUpPage() {
               />
             </div>
             {error ? (
-              <p className="text-destructive text-sm" role="alert">
+              <p className="text-sm text-destructive" role="alert">
                 {error}
               </p>
             ) : null}
             <Button type="submit" className="w-full" disabled={pending}>
               {pending ? "Creating…" : "Sign up"}
             </Button>
-            <p className="text-muted-foreground text-center text-sm">
+            <p className="text-center text-sm text-muted-foreground">
               Already have an account?{" "}
-              <Link href="/sign-in" className="text-primary underline-offset-4 hover:underline">
+              <Link
+                href="/sign-in"
+                className="text-primary underline-offset-4 hover:underline"
+              >
                 Sign in
               </Link>
             </p>
@@ -103,5 +111,5 @@ export default function SignUpPage() {
         </CardContent>
       </Card>
     </div>
-  );
+  )
 }

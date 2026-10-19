@@ -1,12 +1,12 @@
-import type { ThemeRegistrationRaw } from "shiki";
-import type { ForegroundPalette, BackgroundPalette } from "./everforest";
-import { palettes } from "./everforest";
+import type { ThemeRegistrationRaw } from "shiki"
+import type { ForegroundPalette, BackgroundPalette } from "./everforest"
+import { palettes } from "./everforest"
 
 function buildTheme(
   name: string,
   type: "dark" | "light",
   bg: BackgroundPalette,
-  fg: ForegroundPalette,
+  fg: ForegroundPalette
 ): ThemeRegistrationRaw {
   const settings = [
     {
@@ -29,19 +29,11 @@ function buildTheme(
       settings: { foreground: fg.fg },
     },
     {
-      scope: [
-        "entity.name.function",
-        "support.function",
-        "meta.function-call",
-      ],
+      scope: ["entity.name.function", "support.function", "meta.function-call"],
       settings: { foreground: fg.green },
     },
     {
-      scope: [
-        "string",
-        "string.quoted",
-        "punctuation.definition.string",
-      ],
+      scope: ["string", "string.quoted", "punctuation.definition.string"],
       settings: { foreground: fg.aqua },
     },
     {
@@ -85,11 +77,7 @@ function buildTheme(
       settings: { foreground: fg.purple },
     },
     {
-      scope: [
-        "constant.other",
-        "support.variable",
-        "meta.definition.variable",
-      ],
+      scope: ["constant.other", "support.variable", "meta.definition.variable"],
       settings: { foreground: fg.aqua },
     },
     {
@@ -110,11 +98,7 @@ function buildTheme(
       settings: { foreground: fg.grey1 },
     },
     {
-      scope: [
-        "entity.name.namespace",
-        "entity.name.module",
-        "support.module",
-      ],
+      scope: ["entity.name.namespace", "entity.name.module", "support.module"],
       settings: { foreground: fg.yellow },
     },
     {
@@ -137,7 +121,7 @@ function buildTheme(
       scope: ["markup.underline.link"],
       settings: { foreground: fg.blue, fontStyle: "underline" },
     },
-  ];
+  ]
 
   return {
     name,
@@ -155,19 +139,19 @@ function buildTheme(
       "editorBracketMatch.background": bg.bg3,
       "editorBracketMatch.border": bg.bg4,
     },
-  };
+  }
 }
 
 export const everforestDark = buildTheme(
   "everforest-dark",
   "dark",
   palettes.dark.bg,
-  palettes.dark.fg,
-);
+  palettes.dark.fg
+)
 
 export const everforestLight = buildTheme(
   "everforest-light",
   "light",
   palettes.light.bg,
-  palettes.light.fg,
-);
+  palettes.light.fg
+)

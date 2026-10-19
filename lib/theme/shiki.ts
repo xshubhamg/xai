@@ -1,7 +1,7 @@
-import { createHighlighter, type Highlighter } from "shiki";
-import { everforestDark, everforestLight } from "./everforest-shiki";
+import { createHighlighter, type Highlighter } from "shiki"
+import { everforestDark, everforestLight } from "./everforest-shiki"
 
-let highlighterPromise: Promise<Highlighter> | null = null;
+let highlighterPromise: Promise<Highlighter> | null = null
 
 export function getHighlighter(): Promise<Highlighter> {
   if (!highlighterPromise) {
@@ -21,9 +21,9 @@ export function getHighlighter(): Promise<Highlighter> {
         "rust",
         "go",
       ],
-    });
+    })
   }
-  return highlighterPromise;
+  return highlighterPromise
 }
 
-export { everforestDark, everforestLight };
+export { everforestDark, everforestLight }

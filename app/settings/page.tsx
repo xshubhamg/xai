@@ -1,60 +1,65 @@
-"use client";
+"use client"
 
-import { ArrowLeft } from "@phosphor-icons/react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useMutation, useQuery } from "convex/react";
+import { ArrowLeft } from "@phosphor-icons/react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import { useMutation, useQuery } from "convex/react"
 
-import { api } from "@/convex/_generated/api";
-import type { Doc } from "@/convex/_generated/dataModel";
-import { ThemeToggle } from "@/components/theme-provider";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { api } from "@/convex/_generated/api"
+import type { Doc } from "@/convex/_generated/dataModel"
+import { ThemeToggle } from "@/components/theme-provider"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Textarea } from "@/components/ui/textarea";
-import { authClient } from "@/lib/auth-client";
-import { MODEL_SUGGESTIONS } from "@/lib/models";
+} from "@/components/ui/dropdown-menu"
+import { Textarea } from "@/components/ui/textarea"
+import { authClient } from "@/lib/auth-client"
+import { MODEL_SUGGESTIONS } from "@/lib/models"
 
 type SettingsFormInit = Pick<
   Doc<"userSettings">,
   "systemPrompt" | "personality" | "modelId" | "userId"
-> & { _id?: Doc<"userSettings">["_id"] };
+> & { _id?: Doc<"userSettings">["_id"] }
 
 function SettingsFormBody({
   initial,
   onSave,
 }: {
-  initial: SettingsFormInit;
+  initial: SettingsFormInit
   onSave: (values: {
-    systemPrompt: string;
-    personality: string;
-    modelId: string;
-  }) => Promise<void>;
+    systemPrompt: string
+    personality: string
+    modelId: string
+  }) => Promise<void>
 }) {
-  const [systemPrompt, setSystemPrompt] = useState(initial.systemPrompt);
-  const [personality, setPersonality] = useState(initial.personality);
-  const [modelId, setModelId] = useState(initial.modelId);
-  const [saved, setSaved] = useState(false);
+  const [systemPrompt, setSystemPrompt] = useState(initial.systemPrompt)
+  const [personality, setPersonality] = useState(initial.personality)
+  const [modelId, setModelId] = useState(initial.modelId)
+  const [saved, setSaved] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSaved(false);
+    e.preventDefault()
+    setSaved(false)
     await onSave({
       systemPrompt,
       personality,
       modelId,
-    });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    })
+    setSaved(true)
+    setTimeout(() => setSaved(false), 2000)
   }
 
   return (
@@ -73,7 +78,7 @@ function SettingsFormBody({
               placeholder="openai/gpt-4o-mini"
               autoComplete="off"
             />
-            <p className="text-muted-foreground text-xs">
+            <p className="text-xs text-muted-foreground">
               Use any{" "}
               <a
                 className="underline"
@@ -92,7 +97,10 @@ function SettingsFormBody({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-72">
-                <DropdownMenuRadioGroup value={modelId} onValueChange={setModelId}>
+                <DropdownMenuRadioGroup
+                  value={modelId}
+                  onValueChange={setModelId}
+                >
                   {MODEL_SUGGESTIONS.map((m) => (
                     <DropdownMenuRadioItem key={m} value={m}>
                       {m}
@@ -128,7 +136,7 @@ function SettingsFormBody({
               value={personality}
               onChange={(e) => setPersonality(e.target.value)}
             />
-            <p className="text-muted-foreground text-xs">
+            <p className="text-xs text-muted-foreground">
               Appended to the system message so the model keeps a consistent
               voice.
             </p>
@@ -139,43 +147,43 @@ function SettingsFormBody({
       <div className="flex items-center gap-3">
         <Button type="submit">Save</Button>
         {saved ? (
-          <span className="text-muted-foreground text-sm">Saved.</span>
+          <span className="text-sm text-muted-foreground">Saved.</span>
         ) : null}
       </div>
     </form>
-  );
+  )
 }
 
 export default function SettingsPage() {
-  const router = useRouter();
-  const viewer = useQuery(api.users.viewer);
-  const settings = useQuery(api.settings.get, viewer ? {} : "skip");
-  const upsert = useMutation(api.settings.upsert);
+  const router = useRouter()
+  const viewer = useQuery(api.users.viewer)
+  const settings = useQuery(api.settings.get, viewer ? {} : "skip")
+  const upsert = useMutation(api.settings.upsert)
 
   if (viewer === undefined || settings === undefined) {
     return (
-      <div className="text-muted-foreground flex min-h-svh items-center justify-center text-sm">
+      <div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
         Loading…
       </div>
-    );
+    )
   }
 
   if (viewer === null || settings === null) {
-    router.replace("/sign-in");
-    return null;
+    router.replace("/sign-in")
+    return null
   }
 
-  const formKey = `${settings.userId}-${"_id" in settings ? settings._id : "defaults"}`;
+  const formKey = `${settings.userId}-${"_id" in settings ? settings._id : "defaults"}`
 
   return (
-    <div className="bg-background mx-auto min-h-svh max-w-2xl px-4 py-8">
+    <div className="mx-auto min-h-svh max-w-2xl bg-background px-4 py-8">
       <div className="mb-8 flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="icon" asChild>
           <Link href="/chat" aria-label="Back to chat">
             <ArrowLeft className="size-5" weight="bold" />
           </Link>
         </Button>
-        <h1 className="font-heading flex-1 text-xl font-medium">Settings</h1>
+        <h1 className="flex-1 font-heading text-xl font-medium">Settings</h1>
         <ThemeToggle />
       </div>
 
@@ -183,7 +191,7 @@ export default function SettingsPage() {
         key={formKey}
         initial={settings}
         onSave={async (values) => {
-          await upsert(values);
+          await upsert(values)
         }}
       />
 
@@ -195,16 +203,16 @@ export default function SettingsPage() {
             void authClient.signOut({
               fetchOptions: {
                 onSuccess: () => {
-                  router.push("/sign-in");
-                  router.refresh();
+                  router.push("/sign-in")
+                  router.refresh()
                 },
               },
-            });
+            })
           }}
         >
           Sign out
         </Button>
       </div>
     </div>
-  );
+  )
 }
