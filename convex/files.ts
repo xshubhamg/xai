@@ -1,9 +1,9 @@
 import { v } from "convex/values"
 
 import { internalQuery, mutation } from "./_generated/server"
-import { ALLOWED_UPLOAD_PREFIX, MAX_UPLOAD_BYTES } from "./lib/constants"
 import { conflict, notFound, validation } from "./lib/errors"
 import { requireUserId } from "./lib/requireUser"
+import { validateUpload } from "./lib/uploads"
 
 export const generateUploadUrl = mutation({
   args: {},
@@ -34,14 +34,9 @@ export const registerUpload = mutation({
     if (!metadata) {
       throw notFound("Upload")
     }
-    if (metadata.size > MAX_UPLOAD_BYTES) {
-      throw validation("File is too large (max 10 MB).")
-    }
-    if (
-      metadata.contentType &&
-      !metadata.contentType.startsWith(ALLOWED_UPLOAD_PREFIX)
-    ) {
-      throw validation("Only image uploads are supported.")
+    const problem = validateUpload(metadata)
+    if (problem) {
+      throw validation(problem)
     }
 
     return await ctx.db.insert("uploadAssets", {

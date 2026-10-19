@@ -51,10 +51,7 @@ export function toModelMessages(
       for (const url of imageUrls) {
         content.push({ type: "image", image: new URL(url) })
       }
-      messages.push({
-        role: "user",
-        content: content.length ? content : [{ type: "text", text: " " }],
-      })
+      messages.push({ role: "user", content })
       continue
     }
 
