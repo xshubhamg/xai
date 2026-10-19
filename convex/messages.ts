@@ -1,12 +1,19 @@
-import { v } from "convex/values";
-import {
-  internalMutation,
-  internalQuery,
-  query,
-} from "./_generated/server";
-import { getUserIdOrNull } from "./lib/requireUser";
+import { v } from "convex/values"
 
-const TEXT_MAX = 32_000;
+import { internalMutation, internalQuery, query } from "./_generated/server"
+import {
+  ASSISTANT_TEXT_MAX,
+  MESSAGE_PAGE_DEFAULT,
+  MESSAGE_PAGE_MAX,
+  SEARCH_QUERY_MAX,
+  SEARCH_RESULT_DEFAULT,
+  SEARCH_RESULT_MAX,
+  USER_TEXT_MAX,
+} from "./lib/constants"
+import { notFound, validation } from "./lib/errors"
+import { getOwnedChat, requireOwnedChat } from "./lib/guards"
+import { getUserIdOrNull } from "./lib/requireUser"
+import { clamp, truncate } from "./lib/util"
 
 export const listByChat = query({
   args: {
@@ -14,22 +21,22 @@ export const listByChat = query({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, { chatId, limit }) => {
-    const userId = await getUserIdOrNull(ctx);
+    const userId = await getUserIdOrNull(ctx)
     if (!userId) {
-      return [];
+      return []
     }
-    const chat = await ctx.db.get(chatId);
-    if (!chat || chat.userId !== userId) {
-      return [];
+    const chat = await getOwnedChat(ctx, chatId, userId)
+    if (!chat) {
+      return []
     }
-    const take = Math.min(Math.max(limit ?? 80, 1), 200);
+    const take = clamp(limit ?? MESSAGE_PAGE_DEFAULT, 1, MESSAGE_PAGE_MAX)
     return await ctx.db
       .query("messages")
       .withIndex("by_chat", (q) => q.eq("chatId", chatId))
       .order("asc")
-      .take(take);
+      .take(take)
   },
-});
+})
 
 export const search = query({
   args: {
@@ -38,30 +45,34 @@ export const search = query({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const userId = await getUserIdOrNull(ctx);
+    const userId = await getUserIdOrNull(ctx)
     if (!userId) {
-      return [];
+      return []
     }
-    const trimmed = args.query.trim();
+    const trimmed = args.query.trim()
     if (!trimmed) {
-      return [];
+      return []
     }
-    if (trimmed.length > 200) {
-      throw new Error("Search query is too long");
+    if (trimmed.length > SEARCH_QUERY_MAX) {
+      throw validation("Search query is too long.")
     }
-    const limit = Math.min(args.limit ?? 32, 64);
-    const base = ctx.db
+    const take = clamp(
+      args.limit ?? SEARCH_RESULT_DEFAULT,
+      1,
+      SEARCH_RESULT_MAX
+    )
+    return await ctx.db
       .query("messages")
       .withSearchIndex("search_text", (q) => {
-        let chain = q.search("text", trimmed).eq("userId", userId);
+        let chain = q.search("text", trimmed).eq("userId", userId)
         if (args.chatId) {
-          chain = chain.eq("chatId", args.chatId);
+          chain = chain.eq("chatId", args.chatId)
         }
-        return chain;
-      });
-    return await base.take(limit);
+        return chain
+      })
+      .take(take)
   },
-});
+})
 
 export const listForModel = internalQuery({
   args: {
@@ -70,18 +81,19 @@ export const listForModel = internalQuery({
     limit: v.number(),
   },
   handler: async (ctx, { userId, chatId, limit }) => {
-    const chat = await ctx.db.get(chatId);
-    if (!chat || chat.userId !== userId) {
-      return [];
+    const chat = await getOwnedChat(ctx, chatId, userId)
+    if (!chat) {
+      return []
     }
+    const take = clamp(limit, 1, MESSAGE_PAGE_MAX)
     const rows = await ctx.db
       .query("messages")
       .withIndex("by_chat", (q) => q.eq("chatId", chatId))
       .order("desc")
-      .take(limit);
-    return rows.reverse();
+      .take(take)
+    return rows.reverse()
   },
-});
+})
 
 export const insertUser = internalMutation({
   args: {
@@ -92,29 +104,26 @@ export const insertUser = internalMutation({
     imageStorageIds: v.optional(v.array(v.id("_storage"))),
   },
   handler: async (ctx, args) => {
-    const trimmed = args.text.trim();
+    const trimmed = args.text.trim()
     if (!trimmed) {
-      throw new Error("Message cannot be empty");
+      throw validation("Message cannot be empty.")
     }
-    if (trimmed.length > TEXT_MAX) {
-      throw new Error("Message too long");
+    if (trimmed.length > USER_TEXT_MAX) {
+      throw validation("Message is too long.")
     }
-    const chat = await ctx.db.get(args.chatId);
-    if (!chat || chat.userId !== args.userId) {
-      throw new Error("Chat not found");
-    }
+    const chat = await requireOwnedChat(ctx, args.chatId, args.userId)
     const id = await ctx.db.insert("messages", {
-      chatId: args.chatId,
+      chatId: chat._id,
       userId: args.userId,
       role: "user",
       text: trimmed,
       partsJson: args.partsJson,
       imageStorageIds: args.imageStorageIds,
-    });
-    await ctx.db.patch(args.chatId, { updatedAt: Date.now() });
-    return id;
+    })
+    await ctx.db.patch(chat._id, { updatedAt: Date.now() })
+    return id
   },
-});
+})
 
 export const insertAssistant = internalMutation({
   args: {
@@ -123,67 +132,17 @@ export const insertAssistant = internalMutation({
     text: v.string(),
   },
   handler: async (ctx, args) => {
-    const chat = await ctx.db.get(args.chatId);
-    if (!chat || chat.userId !== args.userId) {
-      throw new Error("Chat not found");
-    }
-    const body = args.text.slice(0, TEXT_MAX);
+    const chat = await requireOwnedChat(ctx, args.chatId, args.userId)
     const id = await ctx.db.insert("messages", {
-      chatId: args.chatId,
+      chatId: chat._id,
       userId: args.userId,
       role: "assistant",
-      text: body,
-    });
-    await ctx.db.patch(args.chatId, { updatedAt: Date.now() });
-    return id;
+      text: truncate(args.text, ASSISTANT_TEXT_MAX),
+    })
+    await ctx.db.patch(chat._id, { updatedAt: Date.now() })
+    return id
   },
-});
-
-export const removeLastAssistant = internalMutation({
-  args: {
-    userId: v.string(),
-    chatId: v.id("chats"),
-    messageId: v.id("messages"),
-  },
-  handler: async (ctx, args) => {
-    const msg = await ctx.db.get(args.messageId);
-    if (!msg || msg.userId !== args.userId || msg.chatId !== args.chatId) {
-      return;
-    }
-    if (msg.role !== "assistant") {
-      return;
-    }
-    await ctx.db.delete(args.messageId);
-  },
-});
-
-export const truncateAfter = internalMutation({
-  args: {
-    userId: v.string(),
-    chatId: v.id("chats"),
-    messageId: v.id("messages"),
-  },
-  handler: async (ctx, args) => {
-    const chat = await ctx.db.get(args.chatId);
-    if (!chat || chat.userId !== args.userId) {
-      throw new Error("Chat not found");
-    }
-    const messages = await ctx.db
-      .query("messages")
-      .withIndex("by_chat", (q) => q.eq("chatId", args.chatId))
-      .collect();
-
-    const index = messages.findIndex((m) => m._id === args.messageId);
-    if (index === -1) {
-      return;
-    }
-
-    const toDelete = messages.slice(index);
-    for (const m of toDelete) {
-      await ctx.db.delete(m._id);
-    }
-  },
-});
+})
 
 export const updateAssistant = internalMutation({
   args: {
@@ -193,14 +152,44 @@ export const updateAssistant = internalMutation({
     text: v.string(),
   },
   handler: async (ctx, args) => {
-    const chat = await ctx.db.get(args.chatId);
-    if (!chat || chat.userId !== args.userId) {
-      throw new Error("Chat not found");
+    const chat = await requireOwnedChat(ctx, args.chatId, args.userId)
+    const message = await ctx.db.get(args.messageId)
+    if (
+      !message ||
+      message.chatId !== chat._id ||
+      message.userId !== args.userId
+    ) {
+      throw notFound("Message")
     }
-    const body = args.text.slice(0, TEXT_MAX);
     await ctx.db.patch(args.messageId, {
-      text: body,
-    });
-    await ctx.db.patch(args.chatId, { updatedAt: Date.now() });
+      text: truncate(args.text, ASSISTANT_TEXT_MAX),
+    })
+    await ctx.db.patch(chat._id, { updatedAt: Date.now() })
   },
-});
+})
+
+/** Deletes the given message and everything after it (used before regenerating). */
+export const truncateAfter = internalMutation({
+  args: {
+    userId: v.string(),
+    chatId: v.id("chats"),
+    messageId: v.id("messages"),
+  },
+  handler: async (ctx, args) => {
+    const chat = await requireOwnedChat(ctx, args.chatId, args.userId)
+    const messages = await ctx.db
+      .query("messages")
+      .withIndex("by_chat", (q) => q.eq("chatId", args.chatId))
+      .collect()
+
+    const index = messages.findIndex((m) => m._id === args.messageId)
+    if (index === -1) {
+      return
+    }
+
+    for (const message of messages.slice(index)) {
+      await ctx.db.delete(message._id)
+    }
+    await ctx.db.patch(chat._id, { updatedAt: Date.now() })
+  },
+})

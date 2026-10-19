@@ -1,82 +1,76 @@
-import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
-import { getUserIdOrNull, requireUserId } from "./lib/requireUser";
+import { v } from "convex/values"
 
-const PROMPT_MAX = 16_000;
-const PERSONALITY_MAX = 4000;
-const MODEL_MAX = 200;
-
-const DEFAULT_SYSTEM = "You are a concise, helpful assistant.";
-const DEFAULT_PERSONALITY = "Neutral, clear, and friendly.";
-const DEFAULT_MODEL = "google/gemini-2.0-flash-lite-preview-02-05:free";
+import { mutation, query } from "./_generated/server"
+import {
+  DEFAULT_MODEL_ID,
+  DEFAULT_PERSONALITY,
+  DEFAULT_SYSTEM_PROMPT,
+  MODEL_ID_MAX,
+  PERSONALITY_MAX,
+  SYSTEM_PROMPT_MAX,
+} from "./lib/constants"
+import { getUserIdOrNull, requireUserId } from "./lib/requireUser"
+import { truncate } from "./lib/util"
 
 export const get = query({
   args: {},
   handler: async (ctx) => {
-    const userId = await getUserIdOrNull(ctx);
+    const userId = await getUserIdOrNull(ctx)
     if (!userId) {
-      return null;
+      return null
     }
     const existing = await ctx.db
       .query("userSettings")
       .withIndex("by_user", (q) => q.eq("userId", userId))
-      .unique();
+      .unique()
     if (existing) {
-      return existing;
+      return existing
     }
     return {
       userId,
-      systemPrompt: DEFAULT_SYSTEM,
+      systemPrompt: DEFAULT_SYSTEM_PROMPT,
       personality: DEFAULT_PERSONALITY,
-      modelId: DEFAULT_MODEL,
-      themePreference: undefined as
-        | "system"
-        | "light"
-        | "dark"
-        | undefined,
-    };
+      modelId: DEFAULT_MODEL_ID,
+    }
   },
-});
+})
 
 export const upsert = mutation({
   args: {
     systemPrompt: v.optional(v.string()),
     personality: v.optional(v.string()),
     modelId: v.optional(v.string()),
-    themePreference: v.optional(
-      v.union(v.literal("system"), v.literal("light"), v.literal("dark")),
-    ),
   },
   handler: async (ctx, args) => {
-    const userId = await requireUserId(ctx);
+    const userId = await requireUserId(ctx)
     const existing = await ctx.db
       .query("userSettings")
       .withIndex("by_user", (q) => q.eq("userId", userId))
-      .unique();
-    const systemPrompt = (args.systemPrompt ?? DEFAULT_SYSTEM).slice(
-      0,
-      PROMPT_MAX,
-    );
-    const personality = (args.personality ?? DEFAULT_PERSONALITY).slice(
-      0,
-      PERSONALITY_MAX,
-    );
-    const modelId = (args.modelId ?? DEFAULT_MODEL).slice(0, MODEL_MAX);
+      .unique()
+
+    // Preserve any field the caller did not provide instead of resetting to defaults.
+    const systemPrompt = truncate(
+      args.systemPrompt ?? existing?.systemPrompt ?? DEFAULT_SYSTEM_PROMPT,
+      SYSTEM_PROMPT_MAX
+    )
+    const personality = truncate(
+      args.personality ?? existing?.personality ?? DEFAULT_PERSONALITY,
+      PERSONALITY_MAX
+    )
+    const modelId = truncate(
+      args.modelId ?? existing?.modelId ?? DEFAULT_MODEL_ID,
+      MODEL_ID_MAX
+    )
+
     if (existing) {
-      await ctx.db.patch(existing._id, {
-        systemPrompt,
-        personality,
-        modelId,
-        themePreference: args.themePreference ?? existing.themePreference,
-      });
-      return existing._id;
+      await ctx.db.patch(existing._id, { systemPrompt, personality, modelId })
+      return existing._id
     }
     return await ctx.db.insert("userSettings", {
       userId,
       systemPrompt,
       personality,
       modelId,
-      themePreference: args.themePreference,
-    });
+    })
   },
-});
+})

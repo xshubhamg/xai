@@ -1,5 +1,7 @@
-import { defineSchema, defineTable } from "convex/server";
-import { v } from "convex/values";
+import { defineSchema, defineTable } from "convex/server"
+import { v } from "convex/values"
+
+import { messageRoleValidator } from "./lib/validators"
 
 export default defineSchema({
   chats: defineTable({
@@ -20,11 +22,7 @@ export default defineSchema({
   messages: defineTable({
     chatId: v.id("chats"),
     userId: v.string(),
-    role: v.union(
-      v.literal("user"),
-      v.literal("assistant"),
-      v.literal("system"),
-    ),
+    role: messageRoleValidator,
     text: v.string(),
     partsJson: v.optional(v.string()),
     imageStorageIds: v.optional(v.array(v.id("_storage"))),
@@ -41,8 +39,5 @@ export default defineSchema({
     systemPrompt: v.string(),
     personality: v.string(),
     modelId: v.string(),
-    themePreference: v.optional(
-      v.union(v.literal("system"), v.literal("light"), v.literal("dark")),
-    ),
   }).index("by_user", ["userId"]),
-});
+})
