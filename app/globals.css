@@ -71,6 +71,9 @@
     --hl-statusline1: #93B259;
     --hl-statusline2: #708089;
     --hl-statusline3: #E66868;
+
+    --bubble-user: #9FB67E;
+    --bubble-user-foreground: #2F363D;
 }
 
 /* ---------------------------------------------------------------------------
@@ -138,6 +141,9 @@
     --hl-statusline1: #A7C080;
     --hl-statusline2: #D3C6AA;
     --hl-statusline3: #E67E80;
+
+    --bubble-user: #3C4841;
+    --bubble-user-foreground: #D3C6AA;
 }
 
 /* ---------------------------------------------------------------------------
@@ -209,6 +215,8 @@
     --color-hl-grey0: var(--hl-grey0);
     --color-hl-grey1: var(--hl-grey1);
     --color-hl-grey2: var(--hl-grey2);
+    --color-bubble-user: var(--bubble-user);
+    --color-bubble-user-foreground: var(--bubble-user-foreground);
 }
 
 @layer base {

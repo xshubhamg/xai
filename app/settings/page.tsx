@@ -3,7 +3,7 @@
 import { ArrowLeft } from "@phosphor-icons/react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useMutation, useQuery } from "convex/react"
 
 import { api } from "@/convex/_generated/api"
@@ -160,6 +160,15 @@ export default function SettingsPage() {
   const settings = useQuery(api.settings.get, viewer ? {} : "skip")
   const upsert = useMutation(api.settings.upsert)
 
+  const needsRedirect = viewer === null || settings === null
+
+  // Redirect in an effect — never mutate history during render.
+  useEffect(() => {
+    if (needsRedirect) {
+      router.replace("/sign-in")
+    }
+  }, [needsRedirect, router])
+
   if (viewer === undefined || settings === undefined) {
     return (
       <div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
@@ -168,8 +177,7 @@ export default function SettingsPage() {
     )
   }
 
-  if (viewer === null || settings === null) {
-    router.replace("/sign-in")
+  if (needsRedirect) {
     return null
   }
 
