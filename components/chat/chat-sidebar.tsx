@@ -1,7 +1,8 @@
 "use client"
 
-import { ChatsTeardrop, Plus, Trash } from "@phosphor-icons/react"
+import { Plus, Trash } from "@phosphor-icons/react"
 
+import { LogoMark } from "@/components/brand/logo"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import type { Id } from "@/convex/_generated/dataModel"
@@ -34,7 +35,7 @@ export function ChatSidebar({
       {showHeader && (
         <div className="flex items-center gap-3 border-b border-border/40 bg-background/40 px-5 py-4">
           <div className="landing-badge flex size-8 items-center justify-center rounded-lg shadow-sm">
-            <ChatsTeardrop className="size-5 text-primary" weight="duotone" />
+            <LogoMark className="size-5" />
           </div>
           <span className="font-heading font-semibold tracking-tight text-foreground/80">
             Threads

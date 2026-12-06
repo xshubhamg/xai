@@ -4,11 +4,7 @@ import { useEffect, useState } from "react"
 import { Check, Copy } from "@phosphor-icons/react"
 import { useTheme } from "next-themes"
 
-import {
-  getHighlighter,
-  everforestDark,
-  everforestLight,
-} from "@/lib/theme/shiki"
+import { getHighlighter, signalDark, signalLight } from "@/lib/theme/shiki"
 
 interface ClientCodeBlockProps {
   code: string
@@ -31,8 +27,8 @@ export function ClientCodeBlock({ code, lang = "text" }: ClientCodeBlockProps) {
         const highlightedHtml = highlighter.codeToHtml(code.trim(), {
           lang,
           themes: {
-            dark: everforestDark.name!,
-            light: everforestLight.name!,
+            dark: signalDark.name!,
+            light: signalLight.name!,
           },
           defaultColor: resolvedTheme === "dark" ? "dark" : "light",
         })

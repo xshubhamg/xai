@@ -1,8 +1,4 @@
-import {
-  getHighlighter,
-  everforestDark,
-  everforestLight,
-} from "@/lib/theme/shiki"
+import { getHighlighter, signalDark, signalLight } from "@/lib/theme/shiki"
 
 interface CodeBlockProps {
   code: string
@@ -20,14 +16,14 @@ export async function CodeBlock({
   const html = highlighter.codeToHtml(code.trim(), {
     lang,
     themes: {
-      dark: everforestDark.name!,
-      light: everforestLight.name!,
+      dark: signalDark.name!,
+      light: signalLight.name!,
     },
   })
 
   return (
     <div
-      className={`group relative overflow-hidden rounded-lg border border-border ${showLineNumbers ? "[&_code]:counter-reset-[line] [&_code_.line]:counter-increment-[line] [&_code_.line::before]:mr-4 [&_code_.line::before]:inline-block [&_code_.line::before]:w-4 [&_code_.line::before]:text-right [&_code_.line::before]:text-hl-grey0 [&_code_.line::before]:content-[counter(line)]" : ""}`}
+      className={`group relative overflow-hidden rounded-lg border border-border ${showLineNumbers ? "[&_code]:counter-reset-[line] [&_code_.line]:counter-increment-[line] [&_code_.line::before]:mr-4 [&_code_.line::before]:inline-block [&_code_.line::before]:w-4 [&_code_.line::before]:text-right [&_code_.line::before]:text-muted-foreground/60 [&_code_.line::before]:content-[counter(line)]" : ""}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   )

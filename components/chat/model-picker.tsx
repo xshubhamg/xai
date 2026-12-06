@@ -33,7 +33,7 @@ export function ModelPicker({
           )}
         >
           <span className="max-w-[120px] truncate">{value}</span>
-          <span className="ml-2 size-1.5 rounded-full bg-hl-green shadow-[0_0_8px_rgba(141,161,1,0.5)]" />
+          <span className="ml-2 size-1.5 rounded-full bg-success ring-2 ring-success/25" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

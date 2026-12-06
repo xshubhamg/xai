@@ -1,13 +1,9 @@
 "use client"
 
-import {
-  ChatCircle,
-  ChatsTeardrop,
-  MagnifyingGlass,
-  SignOut,
-} from "@phosphor-icons/react"
+import { ChatsTeardrop, MagnifyingGlass, SignOut } from "@phosphor-icons/react"
 import Link from "next/link"
 
+import { LogoMark } from "@/components/brand/logo"
 import { ModelPicker } from "@/components/chat/model-picker"
 import { ThemeToggle } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
@@ -42,7 +38,7 @@ export function ChatHeader({
 
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <div className="landing-badge hidden size-8 items-center justify-center rounded-lg shadow-sm sm:flex">
-          <ChatCircle className="size-5 text-primary" weight="duotone" />
+          <LogoMark className="size-5" />
         </div>
         <h1 className="truncate font-heading text-base font-semibold tracking-tight text-foreground/90">
           {title}

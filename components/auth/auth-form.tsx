@@ -1,16 +1,17 @@
 "use client"
 
-import { ChatCircle } from "@phosphor-icons/react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
+import { Logo } from "@/components/brand/logo"
 import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
+  CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -96,12 +97,16 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   return (
     <div className="flex min-h-svh items-center justify-center p-4">
       <Card className="w-full max-w-md border-border/80">
-        <CardHeader className="space-y-2">
-          <div className="flex items-center gap-2 font-heading text-lg font-medium">
-            <ChatCircle className="size-6" weight="duotone" />
-            {copy.title}
+        <CardHeader className="space-y-3">
+          <Link href="/" className="w-fit" aria-label="xai home">
+            <Logo />
+          </Link>
+          <div className="space-y-1.5">
+            <CardTitle className="font-heading text-xl font-semibold tracking-tight">
+              {copy.title}
+            </CardTitle>
+            <CardDescription>{copy.description}</CardDescription>
           </div>
-          <CardDescription>{copy.description}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="space-y-4">

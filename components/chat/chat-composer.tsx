@@ -105,7 +105,7 @@ export function ChatComposer({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="size-9 rounded-xl text-muted-foreground transition-colors hover:bg-hl-aqua/10 hover:text-hl-aqua"
+                className="size-9 rounded-xl text-muted-foreground transition-colors hover:bg-info/10 hover:text-info"
                 title="Discovery"
                 aria-label="Discovery"
               >

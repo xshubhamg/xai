@@ -1,9 +1,9 @@
 "use client"
 
-import { ChatsTeardrop } from "@phosphor-icons/react"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 
+import { LogoMark } from "@/components/brand/logo"
 import { ChatComposer } from "@/components/chat/chat-composer"
 import { ChatEmptyState } from "@/components/chat/chat-empty-state"
 import { ChatHeader } from "@/components/chat/chat-header"
@@ -93,7 +93,7 @@ export function ChatApp() {
         >
           <SheetHeader className="border-b border-border/50 px-4 py-4 text-left">
             <SheetTitle className="flex items-center gap-2 font-heading text-lg">
-              <ChatsTeardrop className="size-6 text-primary" weight="duotone" />
+              <LogoMark className="size-6" />
               Chats
             </SheetTitle>
           </SheetHeader>
